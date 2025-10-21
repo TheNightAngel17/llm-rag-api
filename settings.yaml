@@ -1,0 +1,51 @@
+server:
+  env_name: ${APP_ENV:prod}
+  port: ${PORT:8001}
+  cors:
+    enabled: true
+    allow_origins: ["*"]
+    allow_methods: ["*"]
+    allow_headers: ["*"]
+
+llm:
+  mode: ${LLM_MODE:openai}
+  max_new_tokens: 512
+  context_window: 3900
+  tokenizer: meta-llama/Llama-2-7b-chat-hf
+
+  openai:
+    api_key: ${OPENAI_API_KEY}
+    model: gpt-3.5-turbo
+  
+  anthropic:
+    api_key: ${ANTHROPIC_API_KEY}
+    model: claude-3-sonnet-20240229
+
+embedding:
+  mode: ${EMBEDDING_MODE:openai}
+  ingest_mode: simple
+  
+  openai:
+    api_key: ${OPENAI_API_KEY}
+    model: text-embedding-ada-002
+
+vectorstore:
+  database: ${VECTORSTORE_DATABASE:qdrant}
+  
+qdrant:
+  url: ${QDRANT_URL:http://qdrant:6333}
+  collection_name: privateGPT
+
+local_data:
+  path: ./local_data
+
+ui:
+  enabled: true
+  path: /
+  default_chat_system_prompt: >
+    You are a helpful assistant. Answer questions based on the provided context.
+    If you cannot find the answer in the context, say so clearly.
+  default_query_system_prompt: >
+    You are a helpful assistant. Use the context provided to answer questions accurately.
+  delete_file_button_enabled: true
+  delete_all_files_button_enabled: true
