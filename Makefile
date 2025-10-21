@@ -1,4 +1,4 @@
-.PHONY: help setup start stop restart logs status clean ingest example-basic example-rag install
+.PHONY: help setup start stop restart logs status clean ingest example-basic example-rag example-advanced install validate health
 
 help:
 	@echo "LLM RAG API - Available Commands"
@@ -7,6 +7,7 @@ help:
 	@echo "Setup & Installation:"
 	@echo "  make setup        - Complete setup (create .env, install deps)"
 	@echo "  make install      - Install Python dependencies"
+	@echo "  make validate     - Validate setup configuration"
 	@echo ""
 	@echo "Service Management:"
 	@echo "  make start        - Start all services"
@@ -14,13 +15,15 @@ help:
 	@echo "  make restart      - Restart all services"
 	@echo "  make status       - Show service status"
 	@echo "  make logs         - Show service logs (Ctrl+C to exit)"
+	@echo "  make health       - Check service health"
 	@echo ""
 	@echo "Document Management:"
 	@echo "  make ingest       - Ingest documents from local_data/"
 	@echo ""
 	@echo "Examples:"
-	@echo "  make example-basic - Run basic OpenAI SDK example"
-	@echo "  make example-rag   - Run RAG context example"
+	@echo "  make example-basic    - Run basic OpenAI SDK example"
+	@echo "  make example-rag      - Run RAG context example"
+	@echo "  make example-advanced - Run advanced features example"
 	@echo ""
 	@echo "Cleanup:"
 	@echo "  make clean        - Stop services and remove volumes"
@@ -43,6 +46,10 @@ install:
 	@echo "Installing Python dependencies..."
 	@pip install -r requirements.txt
 	@echo "✓ Dependencies installed"
+
+validate:
+	@echo "Validating setup..."
+	@python validate_setup.py
 
 start:
 	@echo "Starting services..."
@@ -73,6 +80,9 @@ status:
 	@echo "==============="
 	@docker-compose ps
 
+health:
+	@python health_check.py
+
 clean:
 	@echo "⚠️  This will stop services and remove all data volumes!"
 	@echo "Press Ctrl+C to cancel, or wait 5 seconds to continue..."
@@ -91,3 +101,7 @@ example-basic:
 example-rag:
 	@echo "Running RAG context example..."
 	@python examples/rag_context_example.py
+
+example-advanced:
+	@echo "Running advanced features example..."
+	@python examples/advanced_features.py

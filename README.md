@@ -205,7 +205,63 @@ Edit `settings.yaml` to customize:
 4. **Code Documentation**: Query your codebase documentation
 5. **Legal/Compliance**: Search through contracts and regulations
 
+## 🏗️ Architecture
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│                     Your Application                        │
+│                   (OpenAI SDK Client)                       │
+└────────────────────────┬────────────────────────────────────┘
+                         │
+                         │ HTTP (localhost:8001/v1)
+                         │
+┌────────────────────────▼────────────────────────────────────┐
+│                    PrivateGPT Proxy                         │
+│                  (RAG Orchestration)                        │
+│                                                             │
+│  ┌─────────────┐      ┌──────────────┐                    │
+│  │   Context   │◄────►│   Document   │                    │
+│  │  Retrieval  │      │  Processing  │                    │
+│  └─────────────┘      └──────────────┘                    │
+└──────────┬──────────────────────────────┬──────────────────┘
+           │                              │
+           │                              │
+           ▼                              ▼
+    ┌─────────────┐              ┌─────────────────┐
+    │   Qdrant    │              │  LLM Backend    │
+    │ (Vectors)   │              │ (OpenAI/Claude) │
+    │ Port: 6333  │              │                 │
+    └─────────────┘              └─────────────────┘
+```
+
+**Data Flow:**
+1. Your app sends a query using OpenAI SDK to PrivateGPT (port 8001)
+2. PrivateGPT searches Qdrant for relevant document chunks
+3. Retrieved context is injected into the prompt
+4. Enhanced prompt is sent to the LLM backend (OpenAI/Anthropic)
+5. LLM generates context-aware response
+6. Response flows back to your application
+
+**Zero code changes needed** - RAG happens transparently!
+
 ## 🛠️ Advanced Usage
+
+### Utility Scripts
+
+- **validate_setup.py**: Validates that all files and configurations are correct
+- **health_check.py**: Checks if services are running and healthy
+- Use with `--wait` flag to wait for services to start
+
+```bash
+# Validate your setup
+python validate_setup.py
+
+# Check service health
+python health_check.py
+
+# Wait for services to be ready
+python health_check.py --wait
+```
 
 ### API Endpoints
 
@@ -220,6 +276,36 @@ Edit `settings.yaml` to customize:
 2. Run `python examples/ingest_documents.py`
 3. Documents are immediately available for queries
 
+### Using Make Commands
+
+This project includes a Makefile for convenience:
+
+```bash
+# Show all available commands
+make help
+
+# Complete setup
+make setup
+
+# Validate configuration
+make validate
+
+# Start services and check health
+make start
+make health
+
+# Ingest documents
+make ingest
+
+# Run examples
+make example-basic
+make example-rag
+make example-advanced
+
+# View logs
+make logs
+```
+
 ### Viewing Logs
 
 ```bash
@@ -228,6 +314,9 @@ docker-compose logs -f privategpt
 
 # View Qdrant logs
 docker-compose logs -f qdrant
+
+# Or use make
+make logs
 ```
 
 ### Stopping Services

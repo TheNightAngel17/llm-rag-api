@@ -51,6 +51,22 @@ python examples/ingest_documents.py
 
 **Supported formats:** `.txt`, `.md`, `.pdf`, `.docx`, `.doc`, `.csv`, `.json`
 
+### 4. advanced_features.py
+
+Demonstrates advanced features and capabilities of the RAG proxy.
+
+**Usage:**
+```bash
+python examples/advanced_features.py
+```
+
+**What it shows:**
+- Multi-turn conversations with context
+- Temperature settings comparison
+- Custom system prompts
+- Token usage tracking
+- Error handling best practices
+
 ## Getting Started
 
 1. **Start the services:**
